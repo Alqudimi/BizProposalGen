@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الدردشة العربية - Arabic Chat</title>
+    <style>
+        /* متغيرات الألوان */
+        :root {
+            --primary-color: #667eea;
+            --primary-dark: #5a67d8;
+            --secondary-color: #f093fb;
+            --accent-color: #4facfe;
+            --bg-primary: #0f0f23;
+            --bg-secondary: #1a1a2e;
+            --bg-tertiary: #16213e;
+            --bg-glass: rgba(255, 255, 255, 0.1);
+            --text-primary: #ffffff;
+            --text-secondary: #a0aec0;
+            --text-muted: #718096;
+            --border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary), var(--bg-secondary));
+            color: var(--text-primary);
+            min-height: 100vh;
+            direction: rtl;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .login-form {
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .chat-container {
+            display: none;
+            flex: 1;
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            overflow: hidden;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            padding: 15px 20px;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            min-height: 300px;
+            max-height: 500px;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            max-width: 70%;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .message.own {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            margin-left: auto;
+            margin-right: 0;
+        }
+
+        .message.other {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            margin-right: auto;
+            margin-left: 0;
+        }
+
+        .message-header {
+            font-size: 12px;
+            opacity: 0.7;
+            margin-bottom: 5px;
+        }
+
+        .message-content {
+            word-wrap: break-word;
+        }
+
+        .message-time {
+            font-size: 11px;
+            opacity: 0.6;
+            margin-top: 5px;
+        }
+
+        .chat-input {
+            padding: 20px;
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 12px 16px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 25px;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        .chat-input input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .send-btn {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            border-radius: 25px;
+            color: white;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status {
+            font-size: 12px;
+            padding: 8px 12px;
+            border-radius: 20px;
+            margin-left: 10px;
+        }
+
+        .status.connected {
+            background: rgba(72, 187, 120, 0.2);
+            color: #48bb78;
+        }
+
+        .status.disconnected {
+            background: rgba(245, 101, 101, 0.2);
+            color: #f56565;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 40px 20px;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--border-color);
+            border-radius: 50%;
+            border-top-color: var(--primary-color);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .avatar-colors {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .color-option {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .color-option.selected {
+            border-color: white;
+            transform: scale(1.2);
+        }
+
+        .color-option:hover {
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🌙 الدردشة العربية</h1>
+            <p>تطبيق دردشة عصري مع تأثيرات ثلاثية الأبعاد</p>
+        </div>
+
+        <!-- Login Form -->
+        <div class="login-form" id="loginForm">
+            <h2 style="margin-bottom: 20px; text-align: center;">مرحباً بك</h2>
+            <div class="form-group">
+                <label for="username">اسم المستخدم</label>
+                <input type="text" id="username" placeholder="أدخل اسم المستخدم" />
+            </div>
+            <div class="form-group">
+                <label for="displayName">الاسم المعروض (اختياري)</label>
+                <input type="text" id="displayName" placeholder="الاسم الذي سيظهر للآخرين" />
+            </div>
+            <div class="form-group">
+                <label>لون الصورة الرمزية</label>
+                <div class="avatar-colors">
+                    <div class="color-option selected" style="background-color: #667eea;" data-color="#667eea"></div>
+                    <div class="color-option" style="background-color: #f093fb;" data-color="#f093fb"></div>
+                    <div class="color-option" style="background-color: #4facfe;" data-color="#4facfe"></div>
+                    <div class="color-option" style="background-color: #43e97b;" data-color="#43e97b"></div>
+                    <div class="color-option" style="background-color: #fa709a;" data-color="#fa709a"></div>
+                    <div class="color-option" style="background-color: #ffecd2;" data-color="#ffecd2"></div>
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="login()" id="loginBtn">
+                دخول إلى الدردشة
+            </button>
+        </div>
+
+        <!-- Chat Container -->
+        <div class="chat-container" id="chatContainer">
+            <div class="chat-header">
+                <div>
+                    <h3>الدردشة العربية</h3>
+                    <span class="status connected" id="status">متصل</span>
+                </div>
+                <button class="btn" onclick="logout()" style="background: var(--bg-tertiary); color: var(--text-primary);">
+                    تسجيل الخروج
+                </button>
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+                <div class="empty-state">
+                    <p>لا توجد رسائل حتى الآن</p>
+                    <p style="font-size: 12px; margin-top: 10px;">كن أول من يبدأ المحادثة!</p>
+                </div>
+            </div>
+
+            <div class="chat-input">
+                <input 
+                    type="text" 
+                    id="messageInput" 
+                    placeholder="اكتب رسالتك هنا..." 
+                    onkeypress="handleKeyPress(event)"
+                />
+                <button class="send-btn" onclick="sendMessage()" id="sendBtn">
+                    إرسال
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let selectedColor = '#667eea';
+        let isConnected = true;
+
+        // Color selection
+        document.querySelectorAll('.color-option').forEach(option => {
+            option.addEventListener('click', () => {
+                document.querySelectorAll('.color-option').forEach(o => o.classList.remove('selected'));
+                option.classList.add('selected');
+                selectedColor = option.getAttribute('data-color');
+            });
+        });
+
+        // Login function
+        async function login() {
+            const username = document.getElementById('username').value.trim();
+            const displayName = document.getElementById('displayName').value.trim();
+            
+            if (!username) {
+                alert('يرجى إدخال اسم المستخدم');
+                return;
+            }
+
+            const loginBtn = document.getElementById('loginBtn');
+            loginBtn.innerHTML = '<span class="loading"></span> جاري تسجيل الدخول...';
+            loginBtn.disabled = true;
+
+            try {
+                const response = await fetch('/api/users', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        username,
+                        displayName: displayName || username,
+                        avatarColor: selectedColor,
+                    }),
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'خطأ في تسجيل الدخول');
+                }
+
+                currentUser = await response.json();
+                localStorage.setItem('chatUser', JSON.stringify(currentUser));
+                
+                document.getElementById('loginForm').style.display = 'none';
+                document.getElementById('chatContainer').style.display = 'flex';
+                
+                loadMessages();
+                startPolling();
+                
+            } catch (error) {
+                alert(error.message);
+            } finally {
+                loginBtn.innerHTML = 'دخول إلى الدردشة';
+                loginBtn.disabled = false;
+            }
+        }
+
+        // Logout function
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('chatUser');
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('chatContainer').style.display = 'none';
+            document.getElementById('chatMessages').innerHTML = '<div class="empty-state"><p>لا توجد رسائل حتى الآن</p></div>';
+        }
+
+        // Load messages
+        async function loadMessages() {
+            try {
+                const response = await fetch('/api/messages');
+                if (response.ok) {
+                    const messages = await response.json();
+                    displayMessages(messages);
+                    updateStatus(true);
+                }
+            } catch (error) {
+                console.error('خطأ في تحميل الرسائل:', error);
+                updateStatus(false);
+            }
+        }
+
+        // Display messages
+        function displayMessages(messages) {
+            const container = document.getElementById('chatMessages');
+            
+            if (messages.length === 0) {
+                container.innerHTML = '<div class="empty-state"><p>لا توجد رسائل حتى الآن</p><p style="font-size: 12px; margin-top: 10px;">كن أول من يبدأ المحادثة!</p></div>';
+                return;
+            }
+
+            container.innerHTML = '';
+            messages.forEach(message => {
+                const messageEl = createMessageElement(message);
+                container.appendChild(messageEl);
+            });
+            
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // Create message element
+        function createMessageElement(message) {
+            const div = document.createElement('div');
+            div.className = `message ${message.username === currentUser.username ? 'own' : 'other'}`;
+            
+            const time = new Date(message.timestamp).toLocaleTimeString('ar-SA', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            div.innerHTML = `
+                ${message.username !== currentUser.username ? `<div class="message-header">${message.username}</div>` : ''}
+                <div class="message-content">${message.content}</div>
+                <div class="message-time">${time}</div>
+            `;
+            
+            return div;
+        }
+
+        // Send message
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const content = input.value.trim();
+            
+            if (!content || !currentUser) return;
+
+            const sendBtn = document.getElementById('sendBtn');
+            sendBtn.disabled = true;
+            sendBtn.innerHTML = '<span class="loading"></span>';
+
+            try {
+                const response = await fetch('/api/messages', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        username: currentUser.username,
+                        content,
+                        avatarColor: currentUser.avatarColor,
+                    }),
+                });
+
+                if (response.ok) {
+                    input.value = '';
+                    loadMessages();
+                    updateStatus(true);
+                }
+            } catch (error) {
+                console.error('خطأ في إرسال الرسالة:', error);
+                updateStatus(false);
+            } finally {
+                sendBtn.disabled = false;
+                sendBtn.innerHTML = 'إرسال';
+            }
+        }
+
+        // Handle key press
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // Update connection status
+        function updateStatus(connected) {
+            const status = document.getElementById('status');
+            if (connected) {
+                status.className = 'status connected';
+                status.textContent = 'متصل';
+                isConnected = true;
+            } else {
+                status.className = 'status disconnected';
+                status.textContent = 'غير متصل';
+                isConnected = false;
+            }
+        }
+
+        // Start polling for new messages
+        function startPolling() {
+            setInterval(() => {
+                if (currentUser) {
+                    loadMessages();
+                }
+            }, 2000);
+        }
+
+        // Check for stored user on load
+        window.addEventListener('load', () => {
+            const storedUser = localStorage.getItem('chatUser');
+            if (storedUser) {
+                try {
+                    currentUser = JSON.parse(storedUser);
+                    document.getElementById('loginForm').style.display = 'none';
+                    document.getElementById('chatContainer').style.display = 'flex';
+                    loadMessages();
+                    startPolling();
+                } catch (error) {
+                    localStorage.removeItem('chatUser');
+                }
+            }
+        });
+    </script>
+</body>
+</html>
